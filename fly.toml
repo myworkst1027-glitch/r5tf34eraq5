@@ -1,0 +1,29 @@
+# fly.toml — Lizon Audio Room backend (Express + Socket.IO)
+# Deploy with: fly launch  (first time)  /  fly deploy  (subsequent updates)
+
+app = "lizon-audio-backend" # change to a globally-unique app name
+primary_region = "sin"      # pick the region closest to your listeners
+
+[build]
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3000"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = false   # keep the socket server warm for real-time sync
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/api/stats"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
